@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Leetcked</string>
+    <string name="service_name">Leetcked app restrictions</string>
+    <string name="service_description">Detects the foreground app by package name to block apps you select until you verify a LeetCode solution. Android grants window access for picture-in-picture detection. Only window metadata is used. No screen content is read. You can turn this service off here.</string>
+    <string name="overlay_locked">%1$s is locked.</string>
+    <string name="overlay_app_fallback">This app</string>
+    <string name="overlay_tagline">Solve before you scroll.</string>
+    <string name="overlay_progress">0 / 1 problems completed today</string>
+    <string name="overlay_requirement">Complete one LeetCode problem to unlock your restricted apps.</string>
+    <string name="overlay_verify">Verify Solution</string>
+    <string name="overlay_verifying">Verifying…</string>
+    <string name="overlay_retry">Try again in %1$s</string>
+    <string name="overlay_home">Return Home</string>
+    <string name="overlay_emergency">Emergency Access</string>
+    <string name="overlay_emergency_explanation">Open restricted apps for five minutes. You can use emergency access once per local day.</string>
+    <string name="overlay_emergency_countdown">Confirm in %1$d</string>
+    <string name="overlay_emergency_confirm">Start five-minute access</string>
+    <string name="overlay_emergency_cancel">Cancel</string>
+    <string name="overlay_bypass_used">Emergency access was already used today.</string>
+    <string name="overlay_bypass_error">Emergency access could not start. Try again in Leetcked.</string>
+    <string name="overlay_empty">No accepted solutions found for today.</string>
+    <string name="overlay_username_changed">Your LeetCode username changed. Verify again with the current account.</string>
+    <string name="overlay_unlocked">Day unlocked.</string>
+    <string name="overlay_completed">%1$s accepted</string>
+    <string name="overlay_completed_simulated">Simulation · %1$s accepted</string>
+    <string name="overlay_fallback">This app is restricted. Open Leetcked to verify your solution.</string>
+</resources>
