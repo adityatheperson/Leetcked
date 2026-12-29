@@ -56,3 +56,11 @@ On the API 36 emulator, a locked YouTube launcher start returned to Home with th
 ## Daily allowance
 
 On the Android 16 test emulator, set a one-minute limit for Clock. After ten seconds in Clock, Home displayed 50 seconds. It remained at 50 seconds while Leetcked stayed open. After resuming Clock, it was still visible 47 seconds later and Leetcked had blocked it by 52 seconds. AllowanceTest covers cumulative usage, exact expiry, changing the limit, next-day reset and zero or disabled limits.
+
+### Per-app limits
+
+Check Cancel, immediate blocking, both sliders, one-minute adjustments and the 23h 59m maximum. Test switching between two timed apps, editing after partial usage, reopening after midnight, and migrating a shared limit. Verify that bulk selection preserves existing limits. The earlier Clock result covers the shared timer only.
+
+Android 16 disposable emulator, per-app build — all three connected tests passed. A focused rerun checked Cancel, disabled Save at 24 hours and 60 minutes, and saving 23h 59m as 1,439 minutes. JVM tests covered independent usage and legacy carryover. Physical device enforcement remains untested for this build.
+
+Slider build — all three Android 16 emulator tests passed, including Cancel, zero default, a one-minute increase and saving the maximum via slider accessibility actions. Physical drag feel remains untested.

@@ -4,7 +4,13 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 
+data class AppLimit(val minutes: Int, val day: Long = Long.MIN_VALUE, val used: Long = 0) {
+    init { require(minutes in 0..1439) }
+    fun elapsed(date: LocalDate) = if (day == date.toEpochDay()) used else 0L
+}
+
 data class Settings(
+    val limits: Map<String, AppLimit> = emptyMap(),
     val username: String? = null,
     val enabled: Boolean = false,
     val onboardingComplete: Boolean = false,
@@ -14,6 +20,22 @@ data class Settings(
     val usageDay: Long = Long.MIN_VALUE,
     val usedMillis: Long = 0,
 ) {
+    fun remainingFor(pkg: String, date: LocalDate): Long {
+        val limit = limits[pkg] ?: return remainingOn(date)
+        return (limit.minutes * 60_000L - limit.elapsed(date)).coerceAtLeast(0)
+    }
+
+    fun withLimit(pkg: String, minutes: Int, inheritShared: Boolean = false): Settings {
+        val prior = limits[pkg] ?: if (inheritShared) AppLimit(minutes, usageDay, usedMillis) else AppLimit(minutes)
+        return copy(limits = limits + (pkg to prior.copy(minutes = minutes)))
+    }
+
+    fun chargeFor(pkg: String, date: LocalDate, millis: Long): Settings {
+        val prior = limits[pkg] ?: return charge(date, millis)
+        val updated = prior.copy(day = date.toEpochDay(), used = prior.elapsed(date) + millis.coerceAtLeast(0))
+        return copy(limits = limits + (pkg to updated))
+    }
+
     fun usedOn(day: LocalDate) = if (usageDay == day.toEpochDay()) usedMillis else 0L
     fun remainingOn(day: LocalDate) = (allowanceMinutes * 60_000L - usedOn(day)).coerceAtLeast(0)
     fun charge(day: LocalDate, elapsed: Long) = copy(
@@ -123,7 +145,8 @@ data class RestrictionState(
     val history: List<DailyCompletion> = emptyList(),
     val submissions: List<Submission> = emptyList(),
 ) {
-    val remainingMillis get() = settings.remainingOn(today)
+    fun remainingFor(pkg: String) = settings.remainingFor(pkg, today)
+    val remainingMillis get() = selectedPackages.minOfOrNull { remainingFor(it) } ?: settings.remainingOn(today)
     val locked get() = pending && remainingMillis == 0L
     val pending: Boolean
         get() = ready && settings.enabled && settings.username != null &&

@@ -112,16 +112,11 @@ class AppContainer(private val context: Context) {
         stateMutation.withLock { local.updateSettings { it.copy(onboardingComplete = true) } }
     }
 
-    suspend fun setAllowance(minutes: Int) {
-        require(minutes in 0..1440)
-        stateMutation.withLock { local.updateSettings { it.copy(allowanceMinutes = minutes) } }
-    }
-
-    suspend fun chargeUsage(day: java.time.LocalDate, elapsed: Long) {
+    suspend fun chargeUsage(pkg: String, day: java.time.LocalDate, elapsed: Long) {
         stateMutation.withLock {
             local.updateSettings {
                 if (it.username == null || day != localDate(clock.instant(), ZoneId.systemDefault())) it
-                else it.charge(day, elapsed)
+                else it.chargeFor(pkg, day, elapsed)
             }
         }
     }
@@ -132,16 +127,23 @@ class AppContainer(private val context: Context) {
         }
     }
 
-    suspend fun setSelected(packageName: String, selected: Boolean) {
+    suspend fun setSelected(packageName: String, selected: Boolean, minutes: Int = 0) {
         stateMutation.withLock {
             if (selected && (apps.app(packageName) == null || packageName in apps.essentialPackages())) return@withLock
+            if (selected) {
+                val existing = packageName in restrictions.state.value.selectedPackages
+                local.updateSettings { it.withLimit(packageName, minutes, existing) }
+                if (existing) return@withLock
+            }
             local.setSelected(packageName, selected, clock.instant())
         }
     }
 
-    suspend fun selectAll() {
+    suspend fun selectAll(minutes: Int) {
         stateMutation.withLock {
             val packages = apps.apps.value.map { it.packageName }.toSet() - apps.essentialPackages()
+            val added = packages - restrictions.state.value.selectedPackages
+            local.updateSettings { settings -> added.fold(settings) { s, pkg -> s.withLimit(pkg, minutes) } }
             local.selectAll(packages, clock.instant())
         }
     }

@@ -5,6 +5,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.unit.dp
@@ -32,19 +36,38 @@ class AppPickerUiTest {
             InstalledApp("sample.calendar", "Calendar", ColorDrawable()),
             InstalledApp("sample.reader", "Reader", ColorDrawable()),
         )
+        var saved = -1
         compose.setContent {
             var selected by remember { mutableStateOf(emptySet<String>()) }
             LeetckedTheme {
                 AppPicker(
                     apps,
                     selected,
-                    { pkg, checked -> selected = if (checked) selected + pkg else selected - pkg },
+                    com.leetcked.app.domain.RestrictionState(),
+                    { pkg, checked, minutes ->
+                        saved = minutes
+                        selected = if (checked) selected + pkg else selected - pkg
+                    },
                     { selected = apps.map { it.packageName }.toSet() },
                     { selected = emptySet() },
                 )
             }
         }
-        compose.onNodeWithText("Calendar").assertIsOff().performClick().assertIsOn()
+        compose.onNodeWithText("Calendar").assertIsOff().performClick()
+        compose.onNodeWithText("Cancel").performClick()
+        compose.onNodeWithText("Calendar").assertIsOff().performClick()
+        compose.onNodeWithText("Daily time limit").assertIsDisplayed()
+        compose.onNodeWithText("0h 0m").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Decrease Hours").assertIsNotEnabled()
+        compose.onNodeWithContentDescription("Increase Minutes").performClick()
+        compose.onNodeWithText("0h 1m").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Hours").performSemanticsAction(SemanticsActions.SetProgress) { it(23f) }
+        compose.onNodeWithContentDescription("Minutes").performSemanticsAction(SemanticsActions.SetProgress) { it(59f) }
+        compose.onNodeWithText("23h 59m").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Increase Minutes").assertIsNotEnabled()
+        compose.onNodeWithText("Save").performClick()
+        compose.runOnIdle { org.junit.Assert.assertEquals(1439, saved) }
+        compose.onNodeWithText("Calendar").assertIsOn()
         compose.onNodeWithText("Selected (1)").performClick()
         compose.onNodeWithText("Calendar").assertIsDisplayed()
         compose.onNodeWithText("Reader").assertDoesNotExist()

@@ -31,25 +31,25 @@ class LeetckedAccessibilityService : AccessibilityService() {
     private var serviceScope: CoroutineScope? = null
     private var overlay: BlockingOverlayManager? = null
     private var foregroundPackage: String? = null
-    private val meteringDay = MutableStateFlow<java.time.LocalDate?>(null)
+    private val meteringDay = MutableStateFlow<Pair<java.time.LocalDate, String>?>(null)
 
-    private suspend fun meter(day: java.time.LocalDate) {
+    private suspend fun meter(day: java.time.LocalDate, pkg: String) {
         var last = SystemClock.elapsedRealtime()
         // Track the last write locally while DataStore and Room propagate the update.
-        var remaining = container.restrictions.state.value.remainingMillis
+        var remaining = container.restrictions.state.value.remainingFor(pkg)
         try {
             while (remaining > 0) {
                 delay(minOf(remaining, 5000L))
                 val now = SystemClock.elapsedRealtime()
                 withContext(NonCancellable) {
-                    container.chargeUsage(day, now - last)
+                    container.chargeUsage(pkg, day, now - last)
                     remaining -= now - last
                     last = now
                 }
             }
         } finally {
             val tail = SystemClock.elapsedRealtime() - last
-            if (remaining > 0 && tail > 0) withContext(NonCancellable) { container.chargeUsage(day, tail) }
+            if (remaining > 0 && tail > 0) withContext(NonCancellable) { container.chargeUsage(pkg, day, tail) }
         }
     }
     private var lastEventTime = 0L
@@ -108,7 +108,7 @@ class LeetckedAccessibilityService : AccessibilityService() {
         }
         container.setServiceConnected(true)
         container.refresh()
-        scope.launch { meteringDay.collectLatest { day -> if (day != null) meter(day) } }
+        scope.launch { meteringDay.collectLatest { day -> if (day != null) meter(day.first, day.second) } }
         scope.launch { container.restrictions.state.collect { reconcile() } }
         scope.launch { container.apps.apps.collect { reconcile() } }
         scope.launch {
@@ -188,7 +188,7 @@ class LeetckedAccessibilityService : AccessibilityService() {
 
     private fun updateVideo() {
         val state = container.restrictions.state.value
-        val active = state.locked && YOUTUBE in state.selectedPackages && interactive()
+        val active = state.pending && state.remainingFor(YOUTUBE) == 0L && YOUTUBE in state.selectedPackages && interactive()
         pinned = video.sync(if (active) runCatching { windows }.getOrDefault(emptyList()) else emptyList(), active)
     }
 
@@ -245,11 +245,10 @@ class LeetckedAccessibilityService : AccessibilityService() {
         updateVideo()
         val packageName = foregroundPackage
         val current = container.restrictions.state.value
-        meteringDay.value = current.today.takeIf {
-            current.pending && current.remainingMillis > 0 && interactive() &&
-                packageName != null && packageName in current.selectedPackages &&
-                container.apps.app(packageName) != null
-        }
+        meteringDay.value = if (packageName != null && current.pending && interactive() &&
+            packageName in current.selectedPackages && current.remainingFor(packageName) > 0 &&
+            container.apps.app(packageName) != null
+        ) current.today to packageName else null
         if (packageName == null || getSystemService(PowerManager::class.java)?.isInteractive != true ||
             getSystemService(KeyguardManager::class.java)?.isKeyguardLocked != false
         ) {

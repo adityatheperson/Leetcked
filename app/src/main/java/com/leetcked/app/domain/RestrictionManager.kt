@@ -72,7 +72,7 @@ class RestrictionManager(
         val username = current.settings.username ?: return false
         val now = clock.instant()
         val zone = zone()
-        if (current.settings.remainingOn(localDate(now, zone)) > 0) return false
+        if (current.settings.remainingFor(packageName, localDate(now, zone)) > 0) return false
         if (current.history.any { engine.isCurrent(it, username, zone, now) }) return false
         return current.activeBypass?.let { isBypassActive(it, now) } != true
     }

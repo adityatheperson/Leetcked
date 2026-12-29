@@ -21,7 +21,7 @@ Use the Gradle version catalog. Keep variant-specific implementations in the mat
 
 - Compute local midnight with java.time and the injected clock. Test DST, timezone changes, future timestamps and expired credit. Never count an emergency bypass as a solve.
 - Keep account revision checks when committing network results. Preserve valid credit on failures. Use mock HTTP responses for automated tests. Never collect login credentials, cookies or session tokens.
-- Keep the daily allowance shared across selected apps. Zero means immediate blocking. Pause metering during screen-off, bypass and verified access. Changing the limit preserves elapsed use.
+- Prompt for a separate daily allowance of 0–1439 minutes per new app. Preserve legacy shared timers until edited. Zero means immediate blocking. Pause metering during screen-off, bypass and verified access. Changing the limit preserves elapsed use.
 - Keep Settings, Home, dialers, input methods and Leetcked accessible. Fail open on uncertain package identity. Check focus before global navigation actions. Do not inspect accessibility node trees, text or input.
 - Keep simulation out of release. Never commit local SDK paths, signing keys, APKs, device serials or real account data.
 

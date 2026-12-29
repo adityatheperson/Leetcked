@@ -6,6 +6,8 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
+import com.leetcked.app.domain.AppLimit
 import androidx.room.withTransaction
 import com.leetcked.app.domain.DailyCompletion
 import com.leetcked.app.domain.Difficulty
@@ -63,6 +65,9 @@ class RoomLocalState(
             values[Keys.Enabled] = config.enabled
             values[Keys.Onboarded] = config.onboardingComplete
             config.lastSync?.let { values[Keys.LastSync] = it.toEpochMilli() } ?: values.remove(Keys.LastSync)
+            values[Keys.Limits] = config.limits.map { (pkg, limit) ->
+                "$pkg:${limit.minutes}:${limit.day}:${limit.used}"
+            }.toSet()
             values[Keys.Allowance] = config.allowanceMinutes.toLong()
             values[Keys.UsageDay] = config.usageDay.toLong()
             values[Keys.Used] = config.usedMillis.toLong()
@@ -128,6 +133,10 @@ class RoomLocalState(
         enabled = values[Keys.Enabled] ?: false,
         onboardingComplete = values[Keys.Onboarded] ?: false,
         lastSync = values[Keys.LastSync]?.let(Instant::ofEpochMilli),
+        limits = values[Keys.Limits].orEmpty().associate { row ->
+            val (pkg, minutes, day, used) = row.split(':')
+            pkg to AppLimit(minutes.toInt(), day.toLong(), used.toLong())
+        },
         allowanceMinutes = (values[Keys.Allowance] ?: 0).toInt().coerceIn(0, 1440),
         usageDay = values[Keys.UsageDay] ?: Long.MIN_VALUE,
         usedMillis = values[Keys.Used] ?: 0,
@@ -139,6 +148,7 @@ class RoomLocalState(
         val Enabled = booleanPreferencesKey("restrictions_enabled")
         val Onboarded = booleanPreferencesKey("onboarding_completed")
         val LastSync = longPreferencesKey("last_successful_sync")
+        val Limits = stringSetPreferencesKey("appLimits")
         val Allowance = longPreferencesKey("allowanceMinutes")
         val UsageDay = longPreferencesKey("usageDay")
         val Used = longPreferencesKey("usedMillis")

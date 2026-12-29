@@ -49,7 +49,7 @@ internal fun HomeScreen(
 ) {
     val completion = state.completion?.takeIf { it.expiresAt > now }
     val unlocked = completion != null
-    val timed = state.pending && state.remainingMillis > 0
+    val timed = state.pending && state.selectedPackages.any { state.remainingFor(it) > 0 }
     val bypass = state.activeBypass?.takeIf { it.expiresAt > now }
     val nextMidnight = state.today.plusDays(1).atStartOfDay(state.zone).toInstant()
     val reset = completion?.expiresAt?.let { minOf(it, nextMidnight) } ?: nextMidnight
@@ -98,8 +98,8 @@ internal fun HomeScreen(
                 if (!unlocked) {
                     Text(
                         if (timed) {
-                            val seconds = (state.remainingMillis + 999) / 1000
-                            "${seconds / 60}m ${seconds % 60}s left across selected apps today"
+                            val available = state.selectedPackages.count { state.remainingFor(it) > 0 }
+                            "$available of ${state.selectedPackages.size} apps have time left. See Apps for limits."
                         } else "Complete one LeetCode problem to unlock your apps.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = Secondary,

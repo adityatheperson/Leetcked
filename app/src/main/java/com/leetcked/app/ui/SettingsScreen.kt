@@ -48,7 +48,6 @@ internal fun SettingsScreen(
     version: String,
     onChangeUsername: () -> Unit,
     onEnabledChange: (Boolean) -> Unit,
-    onAllowance: (Int) -> Unit,
     onManageApps: () -> Unit,
     onAccessibilitySettings: () -> Unit,
     onEmergency: () -> Unit,
@@ -56,37 +55,6 @@ internal fun SettingsScreen(
     onDebug: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
-    var limit by rememberSaveable { mutableStateOf<String?>(null) }
-    limit?.let { input ->
-        val minutes = input.toIntOrNull()?.takeIf { it in 0..1440 }
-        AlertDialog(
-            onDismissRequest = { limit = null },
-            title = { Text("Daily time limit") },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text("Share these minutes across selected apps before blocking. Resets at midnight. Verify a solution to remove the limit for today.")
-                    androidx.compose.material3.OutlinedTextField(
-                        value = input,
-                        onValueChange = { if (it.length <= 4 && it.all(Char::isDigit)) limit = it },
-                        label = { Text("Minutes per day") },
-                        supportingText = { Text("0 blocks immediately · Maximum 1,440") },
-                        singleLine = true,
-                        isError = minutes == null && input.isNotEmpty(),
-                        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
-                            keyboardType = androidx.compose.ui.text.input.KeyboardType.Number,
-                        ),
-                    )
-                }
-            },
-            confirmButton = {
-                TextButton(enabled = minutes != null, onClick = {
-                    minutes?.let(onAllowance)
-                    limit = null
-                }) { Text("Save") }
-            },
-            dismissButton = { TextButton(onClick = { limit = null }) { Text("Cancel") } },
-        )
-    }
     var showClearDialog by rememberSaveable { mutableStateOf(false) }
     var showPrivacy by rememberSaveable { mutableStateOf(false) }
     var showAbout by rememberSaveable { mutableStateOf(false) }
@@ -125,14 +93,6 @@ internal fun SettingsScreen(
                     }
                     Switch(checked = state.settings.enabled, onCheckedChange = null)
                 }
-                HorizontalDivider(color = Divider)
-                SettingRow(
-                    "Daily time limit",
-                    if (state.settings.allowanceMinutes == 0) "Block immediately"
-                    else "${state.settings.allowanceMinutes} min shared across selected apps",
-                    Symbol.Clock,
-                    onClick = { limit = state.settings.allowanceMinutes.takeIf { it > 0 }?.toString() ?: "" },
-                )
                 HorizontalDivider(color = Divider)
                 SettingRow(
                     "Manage restricted apps",

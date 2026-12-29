@@ -96,14 +96,11 @@ internal class LeetckedViewModel(application: Application) : AndroidViewModel(ap
         container.verify()
     }
 
-    fun setSelected(packageName: String, selected: Boolean) =
-        perform("Could not save the app selection.") { container.setSelected(packageName, selected) }
+    fun setSelected(packageName: String, selected: Boolean, minutes: Int) =
+        perform("Could not save the app selection.") { container.setSelected(packageName, selected, minutes) }
 
-    fun selectAll() = perform("Could not select all apps.") { container.selectAll() }
+    fun selectAll(minutes: Int) = perform("Could not select all apps.") { container.selectAll(minutes) }
     fun clearSelection() = perform("Could not clear the app selection.") { container.clearSelection() }
-    fun setAllowance(minutes: Int) =
-        perform("Could not save the time limit.") { container.setAllowance(minutes) }
-
     fun setEnabled(enabled: Boolean) =
         perform("Could not change restriction settings.") { container.setEnabled(enabled) }
 

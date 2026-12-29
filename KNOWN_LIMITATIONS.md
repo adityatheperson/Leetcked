@@ -13,6 +13,10 @@ The recent list is bounded. Delayed indexing, private data, schema changes and r
 - The device clock and local zone determine the day. Manual changes can alter eligibility. Deep sleep can delay a timer until wake.
 - This is voluntary accountability. Settings, disabling accessibility, clearing data and uninstalling must remain available. It is unsuitable for parental control, enterprise enforcement or protecting sensitive information.
 
+## Upgrading existing timers
+
+Use the + and − buttons beside each slider for precise adjustments. Previously selected apps share their existing budget until you tap their limit in Apps and save a separate duration. The new timer counts shared time already used today because earlier versions recorded only a total. Removing and reselecting an individually timed app preserves its usage for the day.
+
 ## Installation and recovery
 
 On the Android 16 emulator, explicitly force-stopping the debug package also disabled its accessibility service. The emergency deadline survived. Launch Leetcked again and re-enable the service through Android Settings if it reports access is off. A force-stop differs from routine process reclamation. Debug controls and a simulated clock are for testing only. The release build is unsigned and requires a local signing configuration for installation.

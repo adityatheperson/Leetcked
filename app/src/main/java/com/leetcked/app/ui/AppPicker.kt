@@ -1,5 +1,13 @@
 package com.leetcked.app.ui
 
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Slider
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.semantics
+import kotlin.math.roundToInt
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -38,12 +46,43 @@ import com.leetcked.app.platform.InstalledApp
 internal fun AppPicker(
     apps: List<InstalledApp>,
     selected: Set<String>,
-    onToggle: (String, Boolean) -> Unit,
-    onSelectAll: () -> Unit,
+    state: com.leetcked.app.domain.RestrictionState,
+    onToggle: (String, Boolean, Int) -> Unit,
+    onSelectAll: (Int) -> Unit,
     onClear: () -> Unit,
     modifier: Modifier = Modifier,
     onContinue: (() -> Unit)? = null,
 ) {
+    var target by rememberSaveable { mutableStateOf<String?>(null) }
+    target?.let { pkg ->
+        val app = apps.find { it.packageName == pkg }
+        val initial = (state.settings.limits[pkg]?.minutes ?: if (pkg in selected) state.settings.allowanceMinutes else 0).coerceIn(0, 1439)
+        var hours by rememberSaveable(pkg) { mutableStateOf(initial / 60) }
+        var minutes by rememberSaveable(pkg) { mutableStateOf(initial % 60) }
+        val total = hours * 60 + minutes
+        AlertDialog(
+            onDismissRequest = { target = null },
+            title = { Text("Daily time limit") },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(if (pkg.isEmpty()) "How much time should each new app get?"
+                        else "How much time should ${app?.label ?: pkg} get each day?")
+                    Text("${hours}h ${minutes}m", style = MaterialTheme.typography.headlineMedium, color = Orange)
+                    DurationSlider("Hours", hours, 23) { hours = it }
+                    DurationSlider("Minutes", minutes, 59) { minutes = it }
+                    Text(if (total == 0) "Block immediately until you solve."
+                        else "Resets at midnight. Solve to unlock for the day.")
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    if (pkg.isEmpty()) onSelectAll(total) else onToggle(pkg, true, total)
+                    target = null
+                }) { Text("Save") }
+            },
+            dismissButton = { TextButton(onClick = { target = null }) { Text("Cancel") } },
+        )
+    }
     val typing = keyboardVisible()
     val focusManager = LocalFocusManager.current
     var query by rememberSaveable { mutableStateOf("") }
@@ -103,7 +142,7 @@ internal fun AppPicker(
             horizontalArrangement = Arrangement.End,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            TextButton(onClick = onSelectAll, enabled = apps.isNotEmpty() && selectedCount < apps.size) {
+            TextButton(onClick = { target = "" }, enabled = apps.isNotEmpty() && selectedCount < apps.size) {
                 Text("Select all")
             }
             TextButton(onClick = onClear, enabled = selected.isNotEmpty()) {
@@ -136,14 +175,28 @@ internal fun AppPicker(
                         .toggleable(
                             value = checked,
                             role = Role.Switch,
-                            onValueChange = { onToggle(app.packageName, it) },
+                            onValueChange = { if (it) target = app.packageName else onToggle(app.packageName, false, 0) },
                         )
                         .padding(horizontal = 3.dp, vertical = 9.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     AppGlyph(app.icon)
-                    Text(app.label, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
+                    Column(Modifier.weight(1f)) {
+                        Text(app.label, style = MaterialTheme.typography.titleSmall)
+                        if (checked) {
+                            val limit = state.settings.limits[app.packageName]?.minutes
+                            val left = (state.remainingFor(app.packageName) + 59999) / 60000
+                            val label = when (limit) {
+                                null -> "Shared limit"
+                                0 -> "Block immediately"
+                                else -> "${limit / 60}h ${limit % 60}m daily"
+                            }
+                            TextButton(onClick = { target = app.packageName }) {
+                                Text(if (state.pending && limit != 0) "$label · ${left}m left" else label)
+                            }
+                        }
+                    }
                     Switch(checked = checked, onCheckedChange = null)
                 }
                 HorizontalDivider(color = Divider)
@@ -154,6 +207,35 @@ internal fun AppPicker(
             if (selectedCount == 0) {
                 Text("You can add apps later in the Apps tab.", color = Secondary, style = MaterialTheme.typography.bodySmall)
             }
+        }
+    }
+}
+
+@Composable
+private fun DurationSlider(label: String, value: Int, max: Int, change: (Int) -> Unit) {
+    Column {
+        Text(label, style = MaterialTheme.typography.labelLarge)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(
+                onClick = { change(value - 1) },
+                enabled = value > 0,
+                modifier = Modifier.semantics { contentDescription = "Decrease $label" },
+            ) { Text("−", style = MaterialTheme.typography.titleLarge) }
+            Slider(
+                value = value.toFloat(),
+                onValueChange = { change(it.roundToInt().coerceIn(0, max)) },
+                valueRange = 0f..max.toFloat(),
+                steps = max - 1,
+                modifier = Modifier.weight(1f).semantics {
+                    contentDescription = label
+                    stateDescription = "$value of $max"
+                },
+            )
+            IconButton(
+                onClick = { change(value + 1) },
+                enabled = value < max,
+                modifier = Modifier.semantics { contentDescription = "Increase $label" },
+            ) { Text("+", style = MaterialTheme.typography.titleLarge) }
         }
     }
 }

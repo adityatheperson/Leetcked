@@ -178,7 +178,7 @@ private fun SetupFlow(
                         AppPicker(
                             screenApps,
                             state.selectedPackages,
-                            viewModel::setSelected,
+                            state, viewModel::setSelected,
                             viewModel::selectAll,
                             viewModel::clearSelection,
                             onContinue = { nav.navigate(Permission) },
@@ -281,7 +281,7 @@ private fun MainFlow(
                     AppPicker(
                         screenApps,
                         state.selectedPackages,
-                        viewModel::setSelected,
+                        state, viewModel::setSelected,
                         viewModel::selectAll,
                         viewModel::clearSelection,
                     )
@@ -299,7 +299,6 @@ private fun MainFlow(
                             nav.navigate(EditUsername)
                         },
                         onEnabledChange = viewModel::setEnabled,
-                        onAllowance = viewModel::setAllowance,
                         onManageApps = { goTo(Tab.APPS) },
                         onAccessibilitySettings = onOpenAccessibilitySettings,
                         onEmergency = { showEmergency = true },
