@@ -2,6 +2,7 @@ package com.leetcked.app.ui
 
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.semantics.contentDescription
@@ -9,6 +10,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.semantics
 import kotlin.math.roundToInt
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -21,7 +23,11 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.FilterChip
+import androidx.compose.foundation.background
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -62,7 +68,9 @@ internal fun AppPicker(
         val total = hours * 60 + minutes
         AlertDialog(
             onDismissRequest = { target = null },
-            title = { Text("Daily time limit") },
+            containerColor = Panel,
+            shape = RoundedCornerShape(24.dp),
+            title = { Text("Daily time limit", style = MaterialTheme.typography.headlineSmall) },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(if (pkg.isEmpty()) "How much time should each new app get?"
@@ -95,7 +103,7 @@ internal fun AppPicker(
     val selectedCount = apps.count { it.packageName in selected }
     Column(
         modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.spacedBy(13.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         if (!typing) ScreenHeading(
             if (onContinue == null) "Apps" else "Choose apps",
@@ -121,25 +129,10 @@ internal fun AppPicker(
             keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
             shape = ControlShape,
         )
+        if (!typing) AppFilter(onlySelected, selectedCount) { onlySelected = it }
         if (!typing) Row(
             Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            FilterChip(
-                selected = !onlySelected,
-                onClick = { onlySelected = false },
-                label = { Text("All apps") },
-            )
-            FilterChip(
-                selected = onlySelected,
-                onClick = { onlySelected = true },
-                label = { Text("Selected ($selectedCount)") },
-            )
-        }
-        if (!typing) Row(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.End,
+            horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
             TextButton(onClick = { target = "" }, enabled = apps.isNotEmpty() && selectedCount < apps.size) {
@@ -177,13 +170,13 @@ internal fun AppPicker(
                             role = Role.Switch,
                             onValueChange = { if (it) target = app.packageName else onToggle(app.packageName, false, 0) },
                         )
-                        .padding(horizontal = 3.dp, vertical = 9.dp),
+                        .padding(horizontal = 0.dp, vertical = 8.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     AppGlyph(app.icon)
                     Column(Modifier.weight(1f)) {
-                        Text(app.label, style = MaterialTheme.typography.titleSmall)
+                        Text(app.label, style = MaterialTheme.typography.titleMedium)
                         if (checked) {
                             val limit = state.settings.limits[app.packageName]?.minutes
                             val left = (state.remainingFor(app.packageName) + 59999) / 60000
@@ -226,6 +219,12 @@ private fun DurationSlider(label: String, value: Int, max: Int, change: (Int) ->
                 onValueChange = { change(it.roundToInt().coerceIn(0, max)) },
                 valueRange = 0f..max.toFloat(),
                 steps = max - 1,
+                colors = SliderDefaults.colors(
+                    activeTrackColor = Orange,
+                    inactiveTrackColor = Divider,
+                    activeTickColor = Orange,
+                    inactiveTickColor = Divider,
+                ),
                 modifier = Modifier.weight(1f).semantics {
                     contentDescription = label
                     stateDescription = "$value of $max"
@@ -236,6 +235,23 @@ private fun DurationSlider(label: String, value: Int, max: Int, change: (Int) ->
                 enabled = value < max,
                 modifier = Modifier.semantics { contentDescription = "Increase $label" },
             ) { Text("+", style = MaterialTheme.typography.titleLarge) }
+        }
+    }
+}
+
+@Composable
+private fun AppFilter(selectedOnly: Boolean, count: Int, onChange: (Boolean) -> Unit) {
+    Row(Modifier.fillMaxWidth().selectableGroup().background(Panel, ControlShape).padding(4.dp)) {
+        listOf("All apps", "Selected ($count)").forEachIndexed { index, label ->
+            val active = selectedOnly == (index == 1)
+            Box(
+                Modifier.weight(1f).heightIn(min = 48.dp).clip(RoundedCornerShape(10.dp))
+                    .background(if (active) Elevated else Panel)
+                    .selectable(active, role = Role.Tab) { onChange(index == 1) },
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(label, style = MaterialTheme.typography.titleSmall, color = if (active) WarmWhite else Secondary)
+            }
         }
     }
 }

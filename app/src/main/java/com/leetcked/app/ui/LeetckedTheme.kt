@@ -3,7 +3,9 @@ package com.leetcked.app.ui
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -37,6 +39,17 @@ private val LeetckedColors = darkColorScheme(
     background = Ink,
     onBackground = WarmWhite,
     surface = Panel,
+    surfaceDim = Ink,
+    surfaceBright = Elevated,
+    surfaceContainerLowest = Ink,
+    surfaceContainerLow = Panel,
+    surfaceContainer = Panel,
+    surfaceContainerHigh = Surface,
+    surfaceContainerHighest = Elevated,
+    surfaceTint = Orange,
+    inverseSurface = WarmWhite,
+    inverseOnSurface = Ink,
+    inversePrimary = Ink,
     onSurface = WarmWhite,
     surfaceVariant = Surface,
     onSurfaceVariant = Secondary,
@@ -50,14 +63,14 @@ private val LeetckedColors = darkColorScheme(
 
 private val LeetckedTypography = Typography(
     displaySmall = TextStyle(
-        fontSize = 42.sp,
-        lineHeight = 46.sp,
+        fontSize = 46.sp,
+        lineHeight = 50.sp,
         fontWeight = FontWeight.Bold,
         letterSpacing = (-1.6).sp,
     ),
     headlineMedium = TextStyle(
-        fontSize = 30.sp,
-        lineHeight = 36.sp,
+        fontSize = 34.sp,
+        lineHeight = 40.sp,
         fontWeight = FontWeight.Bold,
         letterSpacing = (-.8).sp,
     ),
@@ -73,11 +86,11 @@ private val LeetckedTypography = Typography(
     bodyLarge = TextStyle(fontSize = 16.sp, lineHeight = 24.sp),
     bodyMedium = TextStyle(fontSize = 14.sp, lineHeight = 22.sp),
     bodySmall = TextStyle(fontSize = 13.sp, lineHeight = 18.sp),
-    labelLarge = TextStyle(fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold),
+    labelLarge = TextStyle(fontSize = 16.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold),
     labelMedium = TextStyle(fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium),
     labelSmall = TextStyle(
         fontFamily = FontFamily.Monospace,
-        fontSize = 10.sp,
+        fontSize = 11.sp,
         lineHeight = 15.sp,
         fontWeight = FontWeight.Medium,
         letterSpacing = .7.sp,
@@ -89,6 +102,7 @@ internal fun LeetckedTheme(content: @Composable () -> Unit) {
     MaterialTheme(
         colorScheme = LeetckedColors,
         typography = LeetckedTypography,
-        content = content,
-    )
+    ) {
+        CompositionLocalProvider(LocalContentColor provides WarmWhite, content = content)
+    }
 }

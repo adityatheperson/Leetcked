@@ -64,3 +64,7 @@ Check Cancel, immediate blocking, both sliders, one-minute adjustments and the 2
 Android 16 disposable emulator, per-app build — all three connected tests passed. A focused rerun checked Cancel, disabled Save at 24 hours and 60 minutes, and saving 23h 59m as 1,439 minutes. JVM tests covered independent usage and legacy carryover. Physical device enforcement remains untested for this build.
 
 Slider build — all three Android 16 emulator tests passed, including Cancel, zero default, a one-minute increase and saving the maximum via slider accessibility actions. Physical drag feel remains untested.
+
+## Native UI refresh
+
+The Compose redesign passed 71 JVM tests, Android lint, debug and unsigned release assembly, and all three connected UI tests on a disposable Android 16 Pixel 8 Pro emulator. Reviewed onboarding, Home, Apps, Activity, Settings and the allowance dialog with the simulated profile. Checked the final slider at zero and 29 minutes. No physical-device, live-provider or enforcement retest for this visual change.

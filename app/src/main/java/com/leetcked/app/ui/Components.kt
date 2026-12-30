@@ -1,17 +1,14 @@
 package com.leetcked.app.ui
 
 import android.graphics.drawable.Drawable
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.keyframes
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -39,9 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -59,11 +54,9 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Locale
-import kotlin.math.cos
-import kotlin.math.sin
 
-internal val PanelShape = RoundedCornerShape(18.dp)
-internal val ControlShape = RoundedCornerShape(12.dp)
+internal val PanelShape = RoundedCornerShape(16.dp)
+internal val ControlShape = RoundedCornerShape(14.dp)
 
 @Composable
 internal fun Brand(modifier: Modifier = Modifier, compact: Boolean = false) {
@@ -112,18 +105,18 @@ internal fun PrimaryAction(
 ) {
     Button(
         onClick = onClick,
-        modifier = modifier.heightIn(min = 52.dp),
+        modifier = modifier.heightIn(min = 56.dp),
         shape = ControlShape,
         enabled = enabled && !loading,
         colors = ButtonDefaults.buttonColors(disabledContainerColor = Elevated, disabledContentColor = Secondary),
     ) {
         if (loading) {
             CircularProgressIndicator(Modifier.size(17.dp), color = Orange, strokeWidth = 2.dp)
-            Spacer(Modifier.width(9.dp))
+            Spacer(Modifier.width(8.dp))
         }
         Text(text, style = MaterialTheme.typography.labelLarge)
         if (icon != null && !loading) {
-            Spacer(Modifier.width(9.dp))
+            Spacer(Modifier.width(8.dp))
             Glyph(
                 icon,
                 Modifier.size(16.dp),
@@ -226,82 +219,56 @@ internal fun Stat(
     icon: Symbol? = null,
     tint: Color = WarmWhite,
 ) {
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(5.dp)) {
-        if (icon != null) Glyph(icon, Modifier.size(17.dp), tint)
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (icon != null) Glyph(icon, Modifier.size(15.dp), if (tint == WarmWhite) Secondary else tint)
+            Text(label, style = MaterialTheme.typography.bodySmall, color = Secondary)
+        }
         Text(
             value,
             style = MaterialTheme.typography.headlineSmall,
             fontFamily = FontFamily.Monospace,
             color = tint,
         )
-        Text(label, style = MaterialTheme.typography.bodySmall, color = Secondary)
     }
 }
 
 @Composable
-internal fun LockDial(unlocked: Boolean, modifier: Modifier = Modifier, welcome: Boolean = false) {
-    val sweep by animateFloatAsState(
-        targetValue = if (unlocked) 360f else 0f,
-        animationSpec = tween(durationMillis = 550),
-        label = "Daily progress",
-    )
-    val tint by animateColorAsState(if (unlocked) Mint else Orange, tween(350), label = "Lock color")
-    val pulse = remember { Animatable(1f) }
-    LaunchedEffect(unlocked) {
-        pulse.snapTo(1f)
-        if (unlocked || welcome) pulse.animateTo(1f, keyframes {
-            durationMillis = 600
-            0.86f at 90
-            1.18f at 250
-            0.97f at 420
-        })
-    }
-    Box(modifier.size(if (welcome) 158.dp else 136.dp), contentAlignment = Alignment.Center) {
-        Canvas(
-            Modifier.matchParentSize().clearAndSetSemantics {
-                contentDescription = if (unlocked) "Daily goal complete" else "Daily goal pending"
-            },
-        ) {
-            val radius = size.minDimension * .39f
-            drawCircle(tint.copy(alpha = .035f), radius * .81f)
-            drawCircle(tint.copy(alpha = .14f), radius * .73f, style = Stroke(1.dp.toPx()))
-            drawCircle(Divider, radius, style = Stroke(2.dp.toPx()))
-            repeat(36) { index ->
-                val angle = (index * 10 - 90) * Math.PI / 180
-                val x = cos(angle).toFloat()
-                val y = sin(angle).toFloat()
-                val inner = radius * if (index % 9 == 0) 1.12f else 1.16f
-                val outer = radius * 1.21f
-                drawLine(
-                    if (index % 9 == 0) tint.copy(alpha = .55f) else Divider,
-                    center + Offset(x * inner, y * inner),
-                    center + Offset(x * outer, y * outer),
-                    strokeWidth = 1.dp.toPx(),
-                )
-            }
-            if (sweep > 0f) {
-                drawArc(
-                    tint,
-                    startAngle = -90f,
-                    sweepAngle = sweep,
-                    useCenter = false,
-                    topLeft = center - Offset(radius, radius),
-                    size = Size(radius * 2, radius * 2),
-                    style = Stroke(3.dp.toPx(), cap = StrokeCap.Round),
-                )
-            } else {
-                drawCircle(tint, 3.dp.toPx(), center - Offset(0f, radius))
-            }
-        }
-        Glyph(
-            if (welcome) Symbol.Logo else if (unlocked) Symbol.Unlock else Symbol.Lock,
-            Modifier.size(if (welcome) 52.dp else 42.dp).graphicsLayer {
-                scaleX = pulse.value
-                scaleY = pulse.value
-                rotationZ = (pulse.value - 1f) * 36f
-            },
-            tint,
+internal fun GoalArtwork(unlocked: Boolean, welcome: Boolean = false) {
+    val tint by animateColorAsState(if (unlocked) Mint else Orange, tween(350), label = "Goal color")
+    val reveal = remember(unlocked) { Animatable(0f) }
+    LaunchedEffect(unlocked) { reveal.animateTo(1f, tween(550)) }
+    // The same square cells as the activity calendar form a lock around the code mark.
+    val rows = remember(unlocked) {
+        listOf(
+            "....#####....", "...#######...", "..###...###..",
+            if (unlocked) "..##........." else "..##.....##..",
+            if (unlocked) "..##........." else "..##.....##..",
+            ".###########.", "#############", "####.###.####",
+            "###.#####.###", "##.#######.##", "###.#####.###",
+            "####.###.####", "#############", ".###########.",
         )
+    }
+    Canvas(Modifier.fillMaxWidth().height(if (welcome) 184.dp else 116.dp).clearAndSetSemantics {
+        contentDescription = if (unlocked) "Daily goal complete" else "Daily goal pending"
+    }) {
+        val pitch = size.height / 16f
+        val side = pitch * .84f
+        val extent = ((size.width - side) / (2 * pitch)).toInt()
+        for (y in rows.indices) for (x in -extent..extent) {
+            val mark = rows[y].getOrNull(x + 6) == '#'
+            val distance = kotlin.math.abs(x)
+            if (!mark && (distance < 9 || (x * x + y * 7) % 5 == 0)) continue
+            val opacity = if (mark) .55f + .45f * ((reveal.value * 2 - y / 14f).coerceIn(0f, 1f))
+                else (1f - distance.toFloat() / (extent + 1)) * .85f
+            val edge = if (mark) side else side * .62f
+            drawRoundRect(
+                (if (mark) tint else Divider).copy(alpha = opacity),
+                center + Offset(x * pitch - edge / 2, (y - 6.5f) * pitch - edge / 2),
+                Size(edge, edge),
+                androidx.compose.ui.geometry.CornerRadius(edge * .2f),
+            )
+        }
     }
 }
 
@@ -310,8 +277,7 @@ internal fun PanelBox(modifier: Modifier = Modifier, content: @Composable BoxSco
     Box(
         modifier
             .fillMaxWidth()
-            .background(Panel, PanelShape)
-            .border(1.dp, Divider, PanelShape),
+            .background(Panel, PanelShape),
         content = content,
     )
 }
@@ -345,4 +311,9 @@ internal fun countdown(now: Instant, end: Instant, seconds: Boolean = false): St
         hours == 0L -> "${minutes}m"
         else -> String.format(Locale.ROOT, "%dh %02dm", hours, minutes)
     }
+}
+
+@Composable
+internal fun GroupLabel(text: String) {
+    Text(text.uppercase(), Modifier.padding(top = 12.dp), style = MaterialTheme.typography.labelSmall, color = Secondary)
 }

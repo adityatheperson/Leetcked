@@ -39,12 +39,12 @@ internal fun ActivityScreen(
     modifier: Modifier = Modifier,
 ) {
     val verifiedSubmissionIds = state.history.mapTo(HashSet()) { it.submissionId }
-    LazyColumn(modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(15.dp)) {
+    LazyColumn(modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(20.dp)) {
         item { ScreenHeading("Activity", "Your accepted submissions and verified days.") }
         item {
-            PanelBox {
+            Box {
                 Row(
-                    Modifier.fillMaxWidth().padding(13.dp),
+                    Modifier.fillMaxWidth().padding(vertical = 8.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Stat("Current streak", state.streak.current.toString(), Modifier.weight(1f), Symbol.Flame, Orange)
@@ -59,7 +59,7 @@ internal fun ActivityScreen(
         item { SectionHeading("Recent accepted submissions") }
         if (state.submissions.isEmpty()) {
             item {
-                PanelBox {
+                Box {
                     EmptyState("No recent submissions", "Verify a solution to see your accepted submissions here.", Symbol.Code)
                 }
             }
@@ -88,8 +88,8 @@ private fun CompletionHeatmap(today: LocalDate, verified: Set<LocalDate>) {
     }
     PanelBox {
         Column(
-            Modifier.fillMaxWidth().padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(11.dp),
+            Modifier.fillMaxWidth().padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 SectionHeading("Completion calendar", Modifier.weight(1f))

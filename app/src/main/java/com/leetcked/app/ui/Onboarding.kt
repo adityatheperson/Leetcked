@@ -41,14 +41,11 @@ import com.leetcked.app.domain.ProfileResult
 internal fun WelcomeScreen(onStart: () -> Unit, modifier: Modifier = Modifier) {
     Column(
         modifier.fillMaxSize().verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(17.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Brand()
-        PanelBox(Modifier.padding(top = 8.dp)) {
-            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                LockDial(unlocked = false, welcome = true)
-            }
-        }
+        Spacer(Modifier.weight(.25f))
+        GoalArtwork(unlocked = false, welcome = true)
         Text(
             "Solve before\nyou scroll.",
             style = MaterialTheme.typography.displaySmall,
@@ -58,12 +55,12 @@ internal fun WelcomeScreen(onStart: () -> Unit, modifier: Modifier = Modifier) {
             style = MaterialTheme.typography.bodyLarge,
             color = Secondary,
         )
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             WelcomeRow(Symbol.User, "Connect your LeetCode profile")
             WelcomeRow(Symbol.Apps, "Choose which apps to restrict")
             WelcomeRow(Symbol.Code, "Solve one problem to unlock your day")
         }
-        Spacer(Modifier.height(2.dp))
+        Spacer(Modifier.weight(1f))
         PrimaryAction("Get Started", onStart, icon = Symbol.ArrowRight)
     }
 }
@@ -72,7 +69,7 @@ internal fun WelcomeScreen(onStart: () -> Unit, modifier: Modifier = Modifier) {
 private fun WelcomeRow(symbol: Symbol, text: String) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(11.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Box(
             Modifier.size(32.dp).background(Surface, RoundedIcon),
@@ -103,7 +100,7 @@ internal fun SetupHeader(step: Int, onBack: () -> Unit) {
         )
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             repeat(3) { index ->
-                Box(Modifier.size(20.dp, 3.dp).background(if (index < step) Orange else Divider, RoundedIcon))
+                Box(Modifier.size(28.dp, 4.dp).background(if (index < step) Orange else Divider, RoundedIcon))
             }
         }
     }
@@ -136,7 +133,7 @@ internal fun ConnectScreen(
     }
     Column(
         modifier.fillMaxSize().verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(17.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         ScreenHeading(
             if (changing) "Change username" else "Connect LeetCode",
@@ -173,7 +170,7 @@ internal fun ConnectScreen(
             PanelBox {
                 Column(
                     Modifier.padding(15.dp),
-                    verticalArrangement = Arrangement.spacedBy(11.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     Badge(if (successfulProfile.simulated) "Simulated profile" else "Profile found", Mint, Symbol.Check)
                     Text("@${successfulProfile.username}", style = MaterialTheme.typography.titleMedium)
@@ -263,7 +260,7 @@ internal fun PermissionScreen(
         PanelBox {
             Column(
                 Modifier.fillMaxWidth().padding(19.dp),
-                verticalArrangement = Arrangement.spacedBy(11.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Glyph(Symbol.Shield, Modifier.size(32.dp), if (permissionGranted) Mint else Orange)
                 Badge(

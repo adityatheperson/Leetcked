@@ -250,7 +250,7 @@ private fun MainFlow(
                             icon = { Glyph(tab.icon, tint = if (selected) Orange else Secondary) },
                             label = { Text(tab.label) },
                             colors = NavigationBarItemDefaults.colors(
-                                indicatorColor = Orange.copy(alpha = .14f),
+                                indicatorColor = Elevated,
                                 selectedTextColor = Orange,
                                 unselectedTextColor = Secondary,
                             ),
@@ -353,7 +353,7 @@ private fun ScreenFrame(padding: PaddingValues, content: @Composable () -> Unit)
         contentAlignment = Alignment.TopCenter,
     ) {
         Box(
-            Modifier.widthIn(max = 590.dp).fillMaxSize().padding(horizontal = 20.dp, vertical = 12.dp),
+            Modifier.widthIn(max = 590.dp).fillMaxSize().padding(horizontal = 24.dp, vertical = 12.dp),
         ) {
             content()
         }
@@ -364,7 +364,7 @@ private fun ScreenFrame(padding: PaddingValues, content: @Composable () -> Unit)
 private fun SetupPage(step: Int, onBack: () -> Unit, content: @Composable () -> Unit) {
     Column(Modifier.fillMaxSize()) {
         SetupHeader(step, onBack)
-        Box(Modifier.weight(1f).padding(top = 7.dp)) { content() }
+        Box(Modifier.weight(1f).padding(top = 12.dp)) { content() }
     }
 }
 
@@ -372,7 +372,7 @@ private fun SetupPage(step: Int, onBack: () -> Unit, content: @Composable () -> 
 private fun SubPage(onBack: () -> Unit, content: @Composable () -> Unit) {
     Column(Modifier.fillMaxSize()) {
         IconButton(onClick = onBack) { Glyph(Symbol.ArrowLeft, description = "Back") }
-        Box(Modifier.weight(1f).padding(top = 7.dp)) { content() }
+        Box(Modifier.weight(1f).padding(top = 12.dp)) { content() }
     }
 }
 

@@ -61,9 +61,10 @@ internal fun SettingsScreen(
     val bypass = state.activeBypass?.takeIf { it.expiresAt > now }
     Column(
         modifier.fillMaxSize().verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         ScreenHeading("Settings")
+        GroupLabel("Account and restrictions")
         PanelBox {
             Column {
                 SettingRow(
@@ -78,7 +79,7 @@ internal fun SettingsScreen(
                         value = state.settings.enabled,
                         role = Role.Switch,
                         onValueChange = onEnabledChange,
-                    ).padding(horizontal = 14.dp, vertical = 12.dp),
+                    ).padding(16.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -129,6 +130,7 @@ internal fun SettingsScreen(
                 )
             }
         }
+        GroupLabel("Temporary access")
         PanelBox {
             SettingRow(
                 "Emergency Access",
@@ -144,6 +146,7 @@ internal fun SettingsScreen(
                 onClick = onEmergency.takeIf { state.locked && !state.bypassUsedToday && state.selectedPackages.isNotEmpty() },
             )
         }
+        GroupLabel("About and data")
         PanelBox {
             Column {
                 SettingRow("Privacy", "What Leetcked observes and stores", Symbol.Shield, onClick = { showPrivacy = true })
@@ -205,7 +208,7 @@ private fun SettingRow(title: String, detail: String, symbol: Symbol, tint: Colo
             .fillMaxWidth()
             .heightIn(min = 63.dp)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-            .padding(horizontal = 14.dp, vertical = 12.dp),
+            .padding(16.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

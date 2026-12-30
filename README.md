@@ -2,15 +2,28 @@
 
 <p align="center">
   <img alt="Android 9 and newer" src="https://img.shields.io/badge/Android-9%2B-34D399?style=flat-square" />
-  <img alt="Kotlin" src="https://img.shields.io/badge/Kotlin-Jetpack%20Compose-A78BFA?style=flat-square" />
+  <img alt="Kotlin" src="https://img.shields.io/badge/Kotlin-Jetpack%20Compose-FFA116?style=flat-square" />
   <img alt="Storage" src="https://img.shields.io/badge/Storage-On%20device-FFA116?style=flat-square" />
 </p>
 
 **Leetcked pauses distracting Android apps until you solve one LeetCode problem.** Solve on any device, tap **Verify Solution** on your phone, and your selected apps stay unlocked offline until local midnight.
 
-[Build and install](#build-and-install) · [Offline demo](#offline-debug-walkthrough) · [Architecture](ARCHITECTURE.md) · [Testing](TESTING.md) · [Limitations](KNOWN_LIMITATIONS.md)
+[Build and install](#build-and-install) · [Offline demo](#offline-debug-walkthrough) · [Design system](DESIGN.md) · [Architecture](ARCHITECTURE.md) · [Testing](TESTING.md) · [Limitations](KNOWN_LIMITATIONS.md)
+
+<p align="center">
+  <img src="docs/screenshots/welcome.png" width="24%" alt="Welcome screen with the pixel lock" />
+  <img src="docs/screenshots/home.png" width="24%" alt="Home with daily goal, verification and reset time" />
+  <img src="docs/screenshots/timer.png" width="24%" alt="Calendar set to a 29-minute daily allowance" />
+  <img src="docs/screenshots/activity.png" width="24%" alt="Activity with streaks and a 12-week calendar" />
+</p>
+
+*Welcome, Home, daily time limit and Activity on an Android 16 emulator using the offline demo.*
 
 ## A day with Leetcked
+
+**Home** shows whether your apps are locked, how long until midnight and when you last verified. In **Apps**, tap a duration to adjust it with the hour and minute sliders. **Activity** tracks verified days over 12 weeks. **Settings** groups your account, restrictions, emergency access and privacy controls.
+
+The native Jetpack Compose interface uses the same square tiles for the animated lock and the activity calendar. The [design system](DESIGN.md) includes [15 color values](docs/colors.json) and [22 SVG icons](docs/icons).
 
 | When | What happens |
 | --- | --- |

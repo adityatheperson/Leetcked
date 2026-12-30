@@ -1,0 +1,17 @@
+{
+  "Ink": "#0D0F12",
+  "Panel": "#14171C",
+  "Surface": "#1B1F26",
+  "Elevated": "#232831",
+  "Divider": "#2A3038",
+  "Orange": "#FFA116",
+  "WarmWhite": "#F5F7FA",
+  "Secondary": "#A8AFBB",
+  "Muted": "#8B929E",
+  "Mint": "#34D399",
+  "Warning": "#FBBF24",
+  "ErrorRed": "#F87171",
+  "primaryContainer": "#3C2A13",
+  "errorContainer": "#3B2226",
+  "onErrorContainer": "#FFD0D0"
+}

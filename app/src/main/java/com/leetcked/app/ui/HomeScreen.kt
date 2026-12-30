@@ -5,6 +5,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -73,9 +74,9 @@ internal fun HomeScreen(
         }
         if (simulated) Badge("Debug simulation", Warning, Symbol.Code)
         val dateLabel = DateTimeFormatter.ofPattern("EEE, MMM d").format(state.today)
-        PanelBox {
+        Box {
             Column(
-                Modifier.fillMaxWidth().padding(horizontal = 17.dp, vertical = 15.dp),
+                Modifier.fillMaxWidth().padding(vertical = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
@@ -83,7 +84,7 @@ internal fun HomeScreen(
                     Text("DAILY GOAL", style = MaterialTheme.typography.labelSmall, color = Secondary)
                     Text(dateLabel, style = MaterialTheme.typography.bodySmall, color = Secondary)
                 }
-                LockDial(unlocked)
+                GoalArtwork(unlocked)
                 Text(
                     if (unlocked) "Day Unlocked" else if (timed) "Time remaining" else "Day Locked",
                     style = MaterialTheme.typography.headlineMedium,
@@ -181,10 +182,10 @@ internal fun HomeScreen(
         }
         PanelBox {
             Column(
-                Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 13.dp),
+                Modifier.fillMaxWidth().padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Stat(
                         if (unlocked || bypass != null) "Apps unlocked" else "Apps selected",
                         state.selectedPackages.size.toString(),
@@ -194,7 +195,7 @@ internal fun HomeScreen(
                     Stat("Daily reset", countdown(now, reset), Modifier.weight(1f), Symbol.Clock)
                 }
                 HorizontalDivider(color = Divider)
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Stat("Current streak", dayCount(state.streak.current), Modifier.weight(1f), Symbol.Flame, Orange)
                     Stat("Longest streak", dayCount(state.streak.longest), Modifier.weight(1f), Symbol.Activity)
                 }
